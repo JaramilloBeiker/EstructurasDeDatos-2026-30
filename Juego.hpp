@@ -160,6 +160,17 @@ Juego::Juego()
     juegoTerminado = false;
 }
 
+Juego::~Juego()
+{
+    // Jugador y Territorio se crean con new en InicializarDesdeTexto; Juego es el dueño de ambos.
+    for (Territorio *t : territorios)
+        delete t;
+    territorios.clear();
+    for (Jugador *j : jugadores)
+        delete j;
+    jugadores.clear();
+}
+
 // Estructura lineal auxiliar exclusivamente para definir las fronteras del tablero
 struct ConexionFrontera
 {
@@ -587,7 +598,7 @@ void Juego::ReclamarUnidades(const string& nombreJugador){
     }
 
     if (juegoTerminado){
-        cout << "Este juego ya ha finalizado. " << endl;
+        cout << "(Juego terminado) Esta partida ya tuvo un ganador." << endl;
         return;
     }
 
@@ -927,36 +938,32 @@ void Juego::FortificarTerritorio(const string& jugador, const string& territorio
     
     // Verificar si el juego está inicializado
     if (!juegoInicializado) {
-        cout << "Esta partida no ha sido inicializada correctamente." << endl;
+        cout << "(Juego no inicializado) Esta partida no ha sido inicializada correctamente." << endl;
         return;
     }
 
-    if (juegoTerminado){
-        cout << "Este juego ya ha finalizado. " << endl;
-        return;
-    }
-    
     // Verificar si hay un ganador
-    if (VerificarGanador()) {
-        cout << "Esta partida ya tuvo un ganador." << endl;
+    if (juegoTerminado || VerificarGanador()) {
+        cout << "(Juego terminado) Esta partida ya tuvo un ganador." << endl;
         return;
     }
     
     //  Buscar el jugador
     Jugador* jugadorActualObj = BuscarJugador(jugador);
     if (jugadorActualObj == nullptr) {
-        cout << "El jugador " << jugador << " no forma parte de esta partida." << endl;
+        cout << "(Jugador no valido) El jugador " << jugador << " no forma parte de esta partida." << endl;
         return;
     }
 
-    if (!jugadorActualObj->ObtenerHaAtacado()) {
-    cout << "(Jugador no ha atacado) El jugador " << jugador << " no ha ejecutado el comando atacar." << endl;
-    return;
-    }
-    
     //  Verificar que sea el turno del jugador
     if (this->jugadorActual != jugadorActualObj) {
-        cout << "No es el turno del jugador " << jugador << "." << endl;
+        cout << "(Jugador fuera de turno) No es el turno del jugador " << jugador << "." << endl;
+        return;
+    }
+
+    // Debe haber ejecutado atacar antes de fortificar
+    if (!jugadorActualObj->ObtenerHaAtacado()) {
+        cout << "(Jugador no ha atacado) El jugador " << jugador << " no ha ejecutado el comando atacar." << endl;
         return;
     }
     
@@ -1077,7 +1084,7 @@ void Juego::AtacarTerritorio(const string &jugador, const string &territorio)
     // Inicio verificar casos error para validar que el jugador y territorio sean validos, que el juego este inicializado y que sea el turno del jugador
     if (!juegoInicializado)
     {
-        cout << "(Juego no inicializado) El juego debe ser inicializado antes de realizar un ataque." << endl;
+        cout << "(Juego no inicializado) Esta partida no ha sido inicializada correctamente." << endl;
         return;
     }
 
@@ -1090,19 +1097,19 @@ void Juego::AtacarTerritorio(const string &jugador, const string &territorio)
     
     if (jugadorActualPtr == nullptr)
     {
-        cout << "(Jugador no válido) El jugador " << jugador << " no existe en la partida." << endl;
+        cout << "(Jugador no valido) El jugador " << jugador << " no forma parte de esta partida." << endl;
         return;
-    }
-
-        //Verificar si ya ubicó unidades para que pueda atacar
-    if (!jugadorActualPtr->ObtenerUnidadesReclamadas()) {
-    cout << "(Jugador no ha ubicado unidades) El jugador " << jugador << " no ha ejecutado el comando obtener_unidades." << endl;
-    return;
     }
 
     if (jugadorActual != jugadorActualPtr)
     {
-        cout << "(Turno inválido) No es el turno del jugador " << jugador << "." << endl;
+        cout << "(Jugador fuera de turno) No es el turno del jugador " << jugador << "." << endl;
+        return;
+    }
+
+    // Verificar si ya ubico unidades para que pueda atacar
+    if (!jugadorActualPtr->ObtenerUnidadesReclamadas()) {
+        cout << "(Jugador no ha ubicado unidades) El jugador " << jugador << " no ha ejecutado el comando obtener_unidades." << endl;
         return;
     }
 
@@ -1324,4 +1331,75 @@ void Juego::CostoConquista(const string& nombreJugador, const string& nombreTerr
     cout << endl;
 
     cout << "Costo total en unidades de ejercito: " << costoTotal << endl;
+}
+
+// Conquista mas barata
+void Juego::ConquistaMasBarata(const string& nombreJugador) {
+    if (!juegoInicializado) {
+        cout << "(Juego no inicializado) Esta partida no ha sido inicializada correctamente." << endl;
+        return;
+    }
+
+    if (juegoTerminado || VerificarGanador()) {
+        cout << "(Juego terminado) Esta partida ya tuvo un ganador." << endl;
+        return;
+    }
+
+    Jugador* jugador = BuscarJugador(nombreJugador);
+    if (jugador == nullptr) {
+        cout << "(Jugador no valido) El jugador " << nombreJugador << " no forma parte de esta partida." << endl;
+        return;
+    }
+
+    if (jugador->ObtenerTerritorios().empty()) {
+        cout << "(Sin territorios) El jugador " << nombreJugador << " no controla ningun territorio." << endl;
+        return;
+    }
+
+    Grafo grafo;
+    grafo.ConstruirDesdeJuego(territorios, jugador);
+
+    Territorio* mejorDestino = nullptr;
+    int mejorCosto = 0;
+    vector<Territorio*> mejorRuta;
+
+    for (Territorio* candidato : territorios) {
+        if (candidato->ObtenerDueno() == jugador) {
+            continue; 
+        }
+
+        int costo = 0;
+        vector<Territorio*> ruta;
+        if (!grafo.CalcularCostoConquista(jugador, candidato, costo, ruta)) {
+            continue;
+        }
+
+        if (mejorDestino == nullptr || costo < mejorCosto ||
+            (costo == mejorCosto && ruta.size() < mejorRuta.size())) {
+            mejorDestino = candidato;
+            mejorCosto = costo;
+            mejorRuta = ruta;
+        }
+    }
+
+    if (mejorDestino == nullptr) {
+        cout << "(Sin objetivos) No hay territorios enemigos alcanzables para " << nombreJugador << "." << endl;
+        return;
+    }
+
+    // mejorRuta
+    cout << "(Comando correcto) La conquista mas barata es avanzar sobre el territorio "
+         << mejorDestino->ObtenerNombre() << " desde el territorio " << mejorRuta.front()->ObtenerNombre()
+         << ". Para conquistar el territorio " << mejorDestino->ObtenerNombre()
+         << ", debe atacar desde " << mejorRuta.front()->ObtenerNombre();
+    if (mejorRuta.size() > 2) {
+        cout << ", pasando por los territorios ";
+        for (size_t i = 1; i + 1 < mejorRuta.size(); i++) {
+            cout << mejorRuta[i]->ObtenerNombre();
+            if (i + 2 < mejorRuta.size()) {
+                cout << ", ";
+            }
+        }
+    }
+    cout << ". Debe conquistar " << mejorCosto << " unidades de ejercito." << endl;
 }
