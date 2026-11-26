@@ -38,6 +38,7 @@ class Juego {
 
     public:
         Juego(); //Constructor por defecto
+        ~Juego(); //Libera jugadores y territorios creados con new
         void InicializarJuego(const string& archivo);
         void guardar(string nombre_archivo);
         void inicializar(string archivo_inicio);
@@ -62,6 +63,7 @@ class Juego {
 
         bool DecodificarArchivoComprimido(const string& archivo, string& texto) const;
         void CostoConquista(const string& nombreJugador, const string& nombreTerritorio);
+        void ConquistaMasBarata(const string& nombreJugador);
 
 };
 
