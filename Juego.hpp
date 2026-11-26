@@ -3,6 +3,7 @@
 #include "Territorio.h"
 #include "Continente.hpp"
 #include "ArbolHuffman.hpp"
+#include "Grafo.hpp"
 #include <iostream>
 #include <fstream>
 #include <algorithm>
@@ -1263,4 +1264,64 @@ void Juego::AtacarTerritorio(const string &jugador, const string &territorio)
         }
 
     }
+}
+
+void Juego::CostoConquista(const string& nombreJugador, const string& nombreTerritorio) {
+    if (!juegoInicializado) {
+        cout << "(Juego no inicializado) Esta partida no ha sido inicializada correctamente." << endl;
+        return;
+    }
+
+    if (juegoTerminado) {
+        cout << "(Juego terminado) Esta partida ya tuvo un ganador." << endl;
+        return;
+    }
+
+    Jugador* jugador = BuscarJugador(nombreJugador);
+    if (jugador == nullptr) {
+        cout << "(Jugador no valido) El jugador " << nombreJugador << " no forma parte de esta partida." << endl;
+        return;
+    }
+
+    Territorio* destino = BuscarTerritorio(nombreTerritorio);
+    if (destino == nullptr) {
+        cout << "(Territorio no valido) El territorio " << nombreTerritorio << " no existe." << endl;
+        return;
+    }
+
+    if (destino->ObtenerDueno() == jugador) {
+        cout << "(Territorio ya controlado) El territorio " << destino->ObtenerNombre() << " ya pertenece al jugador " << nombreJugador << " (costo: 0 unidades)." << endl;
+        return;
+    }
+
+    if (jugador->ObtenerTerritorios().empty()) {
+        cout << "(Sin territorios) El jugador " << nombreJugador << " no controla ningun territorio." << endl;
+        return;
+    }
+
+    Grafo grafo;
+    grafo.ConstruirDesdeJuego(territorios, jugador);
+
+    int costoTotal = 0;
+    vector<Territorio*> ruta;
+
+    if (!grafo.CalcularCostoConquista(jugador, destino, costoTotal, ruta)) {
+        cout << "(Ruta no disponible) No existe un camino para conquistar "<< destino->ObtenerNombre() << "." << endl;
+        return;
+    }
+
+    cout << "(Comando correcto) Para conquistar el territorio " << destino->ObtenerNombre() << " Con codigo:" << destino->ObtenerCodigo() 
+    << ". El jugador " << jugador->ObtenerNombre() << " debe atacar desde " << ruta.front()->ObtenerNombre()
+    << " Codigo: " << ruta.front()->ObtenerCodigo() << "." << endl;
+
+    cout << "Secuencia de territorios: ";
+    for (size_t i = 0; i < ruta.size(); i++) {
+        cout << ruta[i]->ObtenerNombre() << " Codigo: " << ruta[i]->ObtenerCodigo() << " ";
+        if (i + 1 < ruta.size()) {
+            cout << " -> ";
+        }
+    }
+    cout << endl;
+
+    cout << "Costo total en unidades de ejercito: " << costoTotal << endl;
 }

@@ -1,3 +1,6 @@
+#ifndef CONSOLA_HPP
+#define CONSOLA_HPP
+
 #include "Consola.h"
 #include "Jugador.hpp"
 #include "Territorio.hpp"
@@ -178,11 +181,15 @@ void procesarEntrada(const vector<string>& palabras_comando, bool& ejecutando, J
             cout << "Uso incorrecto. Sintaxis: guardar_comprimido <nombre_archivo>" << endl;
         }
     }
+
     else if (comando_principal == "Costo_conquista" || comando_principal == "costo_conquista") {
-        if (cantidad_palabras == 3) {
+        if (cantidad_palabras >= 3) {
             if (esNombreJugadorValido(palabras_comando[1])) {
-                // TODO: IMPLEMENTAR METODO REAL (Grafo/Dijkstra) -> juego.CostoConquista(palabras_comando[1], palabras_comando[2]);
-                cout << "(Pendiente implementar) Comando costo_conquista para: " << palabras_comando[1] << " hacia " << palabras_comando[2] << endl;
+                string territorioObjetivo = palabras_comando[2];
+                for (size_t i = 3; i < palabras_comando.size(); i++) {
+                    territorioObjetivo += " " + palabras_comando[i];
+                }
+                juego.CostoConquista(palabras_comando[1], territorioObjetivo);
             } else {
                 cout << "(Jugador no valido) El nombre debe tener maximo 8 caracteres." << endl;
             }
@@ -190,6 +197,7 @@ void procesarEntrada(const vector<string>& palabras_comando, bool& ejecutando, J
             cout << "Uso incorrecto. Sintaxis: costo_conquista <nombre_jugador> <territorio>" << endl;
         }
     }
+
     else if (comando_principal == "Conquista_mas_barata" || comando_principal == "conquista_mas_barata") {
         if (cantidad_palabras == 2) {
             if (esNombreJugadorValido(palabras_comando[1])) {
@@ -245,3 +253,5 @@ void iniciarConsola() {
     cout << "      ¡Gracias por jugar! Has salido con exito de Risk           " << endl;
     cout << "=================================================================" << endl;
 }
+
+#endif

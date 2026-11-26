@@ -61,6 +61,7 @@ class Juego {
         void ReclamarUnidades(const string& nombreJugador);
 
         bool DecodificarArchivoComprimido(const string& archivo, string& texto) const;
+        void CostoConquista(const string& nombreJugador, const string& nombreTerritorio);
 
 };
 
