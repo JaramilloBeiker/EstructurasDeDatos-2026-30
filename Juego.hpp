@@ -1317,20 +1317,18 @@ void Juego::CostoConquista(const string& nombreJugador, const string& nombreTerr
         return;
     }
 
-    cout << "(Comando correcto) Para conquistar el territorio " << destino->ObtenerNombre() << " Con codigo:" << destino->ObtenerCodigo() 
-    << ". El jugador " << jugador->ObtenerNombre() << " debe atacar desde " << ruta.front()->ObtenerNombre()
-    << " Codigo: " << ruta.front()->ObtenerCodigo() << "." << endl;
+    cout << "(Comando correcto) Para conquistar el territorio " << destino->ObtenerNombre()
+         << ", " << jugador->ObtenerNombre() << " debe atacar desde "
+         << ruta[0]->ObtenerNombre() << ", pasando por los territorios ";
 
-    cout << "Secuencia de territorios: ";
-    for (size_t i = 0; i < ruta.size(); i++) {
-        cout << ruta[i]->ObtenerNombre() << " Codigo: " << ruta[i]->ObtenerCodigo() << " ";
+    for (size_t i = 1; i < ruta.size(); i++) {
+        cout << ruta[i]->ObtenerNombre();
         if (i + 1 < ruta.size()) {
-            cout << " -> ";
+            cout << ", ";
         }
     }
-    cout << endl;
 
-    cout << "Costo total en unidades de ejercito: " << costoTotal << endl;
+    cout << ". Debe conquistar " << costoTotal << " unidades de ejercito." << endl;
 }
 
 // Conquista mas barata
