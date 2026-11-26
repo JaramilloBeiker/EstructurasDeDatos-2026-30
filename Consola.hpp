@@ -201,8 +201,7 @@ void procesarEntrada(const vector<string>& palabras_comando, bool& ejecutando, J
     else if (comando_principal == "Conquista_mas_barata" || comando_principal == "conquista_mas_barata") {
         if (cantidad_palabras == 2) {
             if (esNombreJugadorValido(palabras_comando[1])) {
-                // TODO: IMPLEMENTAR METODO REAL -> juego.ConquistaMasBarata(palabras_comando[1]);
-                cout << "(Pendiente implementar) Comando conquista_mas_barata para: " << palabras_comando[1] << endl;
+                juego.ConquistaMasBarata(palabras_comando[1]);
             } else {
                 cout << "(Jugador no valido) El nombre debe tener maximo 8 caracteres." << endl;
             }
