@@ -262,7 +262,9 @@ void Juego::ConfigurarFronteras()
 
     // Australia
     {"6.1", "6.3"}, {"6.1", "6.4"},
-    {"6.2", "6.3"}, {"6.2", "6.4"}
+    {"6.2", "6.3"}, {"6.2", "6.4"},
+    {"6.3", "6.4"}
+
 };
 
     // Recorrido estrictamente lineal para establecer la relación bidireccional
